@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Bankers</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏦 Bankers</h1>
+    </header>
+    <main>
+      <h2>Welcome, {{ user.name }}</h2>
+      <div class="balance">Current Balance: ₹{{ user.balance }}</div>
+      <div class="actions">
+        <a href="/deposit" class="btn">Deposit Money</a>
+        <a href="/withdraw" class="btn">Withdraw Money</a>
+        <a href="/transfer" class="btn">Transfer Money</a>
+        <a href="/transactions" class="btn">Transaction History</a>
+        <a href="/profile" class="btn">Profile</a>
+        <a href="/logout" class="btn secondary">Logout</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
