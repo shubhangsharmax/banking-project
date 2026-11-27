@@ -53,7 +53,7 @@ Bankers is a modern banking management system that provides customers with a sec
 | **Charts** | Recharts 3.11 |
 | **Backend** | Node.js 20+, Express 4.21 |
 | **Database** | MySQL 8 (mysql2 driver) |
-| **Auth** | JWT in httpOnly cookie, bcrypt 6 |
+| **Auth** | JWT in httpOnly cookie, bcrypt |
 | **Money** | decimal.js (DECIMAL-safe arithmetic) |
 | **Statements** | PDFKit (PDF), custom CSV generator |
 | **Validation** | Zod schemas |
@@ -148,7 +148,7 @@ backend/src/
 ├── routes/                # Route modules (7 modules)
 ├── services/              # Business logic (7 modules)
 ├── utils/
-│   ├── password.js        # bcrypt + legacy hash verification
+│   ├── password.js        # bcrypt password verification
 │   ├── jwt.js             # Token sign/verify, cookie helpers
 │   ├── money.js           # decimal.js wrappers
 │   ├── reference.js       # TXN reference ID generation
@@ -157,7 +157,7 @@ backend/src/
 ```
 
 ### Key Services
-- **AuthService** — Registration, login, legacy hash verification, token versioning
+- **AuthService** — Registration, login, password hash compatibility, token versioning
 - **TransactionService** — Deposits, withdrawals, transfers with row-level locking
 - **DashboardService** — Stats, monthly analytics, spending breakdown
 - **StatementService** — PDFKit PDF generation, CSV export
@@ -229,14 +229,14 @@ backend/src/
 
 ### Authentication Flow
 1. **Register** — Creates customer record, welcome deposit transaction, notification
-2. **Login** — Verifies bcrypt (or legacy Werkzeug) hash, sets httpOnly JWT cookie, updates last_login_at
+2. **Login** — Verifies bcrypt hash, sets httpOnly JWT cookie, updates last_login_at
 3. **Session** — JWT in httpOnly cookie (7-day expiry, Secure in prod, SameSite=Lax)
 4. **Token version** — Incremented on password change, invalidates all sessions
 5. **Logout** — Clears cookie
 
 ### Password Security
 - **bcrypt** with configurable rounds (default 12)
-- **Legacy hash verification** — Supports scrypt and pbkdf2:sha256 from previous implementations; upgrades to bcrypt on successful login
+- **Password hash compatibility** — Verifies bcrypt and upgrades hashes on successful login
 - **Strength meter** — Client-side visual feedback during registration/password change
 
 ### Authorization
@@ -371,11 +371,11 @@ banking-system/
 │   │   ├── utils/               # password, jwt, money, reference, http
 │   │   └── validators/          # Zod schemas
 │   ├── scripts/
-│   │   ├── migrate.js           # Safe incremental schema migration
+│   │   ├── migrate.js           # Database schema setup
 │   │   ├── backup.js            # SQL + JSON backup (no mysqldump)
 │   │   └── create-admin.js      # Create/promote admin user
 │   ├── tests/
-│   │   └── helpers/testDatabase.js  # Test DB with known hashes
+│   │   └── helpers/testDatabase.js  # Test database with seeded accounts
 │   ├── .env.example             # Template for local configuration
 │   └── package.json
 ├── frontend/                    # React + Vite SPA
@@ -414,7 +414,7 @@ banking-system/
 CREATE DATABASE banking_system CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-The migration script creates all required tables and columns.
+The setup script creates all required tables and columns.
 
 ### Environment Configuration
 
@@ -511,10 +511,10 @@ npm start
 
 ### Database Commands
 ```bash
-npm run migrate      # Run safe schema migration
+npm run migrate      # Run database schema setup
 npm run backup       # Create timestamped SQL + JSON backup in backups/
 npm run create-admin # Create or promote admin user
-npm test             # Run backend tests (uses banking_system_test DB)
+npm test             # Run backend tests
 ```
 
 ---
@@ -522,7 +522,7 @@ npm test             # Run backend tests (uses banking_system_test DB)
 ## Security Considerations
 
 - **Authentication** — JWT in httpOnly cookie, not accessible to JavaScript
-- **Passwords** — bcrypt with configurable rounds; legacy hashes verified and upgraded
+- **Passwords** — bcrypt with configurable rounds; hash verification with upgrade on login
 - **Rate limiting** — Applied to auth and financial endpoints
 - **CORS** — Locked to configured frontend origin
 - **Helmet** — Security headers (CSP, HSTS, X-Frame-Options, etc.)
