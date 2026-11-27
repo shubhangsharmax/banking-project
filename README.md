@@ -453,7 +453,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 # From repo root
 npm run install:all   # installs root, backend, and frontend deps
 
-# Run database migration (safe, idempotent)
+# Run database schema setup
 npm run migrate
 
 # Create an admin user (optional)
