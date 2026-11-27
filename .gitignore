@@ -12,6 +12,7 @@ frontend/.env
 backend/.env.*
 !backend/.env.example
 frontend/.env.*
+!frontend/.env.example
 
 # Build output
 frontend/dist/
